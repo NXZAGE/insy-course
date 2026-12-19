@@ -1,0 +1,651 @@
+{
+  "configuration": {},
+  "description": "Non-custodial cryptocurrency payments for vendor applications.",
+  "documentation": {},
+  "id": 0,
+  "model": {
+    "people": [
+      {
+        "description": "Buys goods or services and pays from a compatible wallet.",
+        "id": "1",
+        "name": "Customer",
+        "properties": {
+          "structurizr.dsl.identifier": "customer"
+        },
+        "relationships": [
+          {
+            "description": "Places an order and selects crypto payment",
+            "destinationId": "4",
+            "id": "8",
+            "sourceId": "1",
+            "tags": "Relationship"
+          },
+          {
+            "description": "Views the address, network, amount and payment status",
+            "destinationId": "3",
+            "id": "9",
+            "sourceId": "1",
+            "tags": "Relationship"
+          },
+          {
+            "description": "Views payment details and status",
+            "destinationId": "16",
+            "id": "21",
+            "sourceId": "1",
+            "tags": "Relationship",
+            "technology": "HTTPS"
+          }
+        ],
+        "tags": "Element,Person"
+      },
+      {
+        "description": "Supplies wallet xpubs and reviews payment statistics.",
+        "id": "2",
+        "name": "Vendor",
+        "properties": {
+          "structurizr.dsl.identifier": "vendor"
+        },
+        "relationships": [
+          {
+            "description": "Connects apps, sets limits and monitors payments",
+            "destinationId": "3",
+            "id": "10",
+            "sourceId": "2",
+            "tags": "Relationship"
+          },
+          {
+            "description": "Configures apps and reviews payments",
+            "destinationId": "17",
+            "id": "22",
+            "sourceId": "2",
+            "tags": "Relationship",
+            "technology": "HTTPS"
+          }
+        ],
+        "tags": "Element,Person"
+      }
+    ],
+    "softwareSystems": [
+      {
+        "containers": [
+          {
+            "description": "Shows the network, amount, address and payment status for one order.",
+            "documentation": {},
+            "id": "16",
+            "name": "Payment Page",
+            "properties": {
+              "structurizr.dsl.identifier": "gateway.payment"
+            },
+            "relationships": [
+              {
+                "description": "Fetches order details and payment status",
+                "destinationId": "18",
+                "id": "23",
+                "sourceId": "16",
+                "tags": "Relationship",
+                "technology": "HTTPS/JSON"
+              }
+            ],
+            "tags": "Element,Container,Web",
+            "technology": "Angular SPA"
+          },
+          {
+            "description": "Manages apps, wallet settings and limits. Shows payment statistics.",
+            "documentation": {},
+            "id": "17",
+            "name": "Vendor Portal",
+            "properties": {
+              "structurizr.dsl.identifier": "gateway.portal"
+            },
+            "relationships": [
+              {
+                "description": "Updates settings and requests statistics",
+                "destinationId": "18",
+                "id": "24",
+                "sourceId": "17",
+                "tags": "Relationship",
+                "technology": "HTTPS/JSON"
+              }
+            ],
+            "tags": "Element,Container,Web",
+            "technology": "Angular SPA"
+          },
+          {
+            "description": "Derives payment addresses, tracks confirmations and sends webhooks.",
+            "documentation": {},
+            "id": "18",
+            "name": "Payment Backend",
+            "properties": {
+              "structurizr.dsl.identifier": "gateway.backend"
+            },
+            "relationships": [
+              {
+                "description": "Sends payment status webhooks",
+                "destinationId": "4",
+                "id": "26",
+                "sourceId": "18",
+                "tags": "Relationship",
+                "technology": "HTTPS POST"
+              },
+              {
+                "description": "Reads and writes persistent data",
+                "destinationId": "19",
+                "id": "27",
+                "sourceId": "18",
+                "tags": "Relationship",
+                "technology": "SQL/JDBC"
+              },
+              {
+                "description": "Reads and updates cached values",
+                "destinationId": "20",
+                "id": "28",
+                "sourceId": "18",
+                "tags": "Relationship",
+                "technology": "Redis protocol"
+              },
+              {
+                "description": "Scans blocks for payments and tracks confirmations",
+                "destinationId": "5",
+                "id": "29",
+                "sourceId": "18",
+                "tags": "Relationship",
+                "technology": "RPC"
+              },
+              {
+                "description": "Checks address history and fetches transaction details",
+                "destinationId": "6",
+                "id": "30",
+                "sourceId": "18",
+                "tags": "Relationship",
+                "technology": "HTTPS"
+              },
+              {
+                "description": "Refreshes exchange rates on a schedule",
+                "destinationId": "7",
+                "id": "31",
+                "sourceId": "18",
+                "tags": "Relationship",
+                "technology": "HTTPS"
+              }
+            ],
+            "tags": "Element,Container,Backend",
+            "technology": "Java, Spring Boot, Spring Security"
+          },
+          {
+            "description": "Stores vendor settings, xpubs, orders and payment records.",
+            "documentation": {},
+            "id": "19",
+            "name": "Payment Database",
+            "properties": {
+              "structurizr.dsl.identifier": "gateway.db"
+            },
+            "tags": "Element,Container,Store",
+            "technology": "PostgreSQL"
+          },
+          {
+            "description": "Holds temporary copies of data that the backend can rebuild.",
+            "documentation": {},
+            "id": "20",
+            "name": "Cache",
+            "properties": {
+              "structurizr.dsl.identifier": "gateway.cache"
+            },
+            "tags": "Element,Container,Store",
+            "technology": "Redis"
+          }
+        ],
+        "description": "Hosts checkout for each order and tracks payments sent directly to the vendor.",
+        "documentation": {},
+        "id": "3",
+        "name": "CryptoPaymentGateway",
+        "properties": {
+          "structurizr.dsl.identifier": "gateway"
+        },
+        "relationships": [
+          {
+            "description": "Sends payment status updates via webhook",
+            "destinationId": "4",
+            "id": "12",
+            "sourceId": "3",
+            "tags": "Relationship"
+          },
+          {
+            "description": "Detects incoming payments in new blocks",
+            "destinationId": "5",
+            "id": "13",
+            "sourceId": "3",
+            "tags": "Relationship"
+          },
+          {
+            "description": "Looks up transfers and detects payments on selected networks",
+            "destinationId": "6",
+            "id": "14",
+            "sourceId": "3",
+            "tags": "Relationship"
+          },
+          {
+            "description": "Requests rates to calculate the crypto amount",
+            "destinationId": "7",
+            "id": "15",
+            "sourceId": "3",
+            "tags": "Relationship"
+          }
+        ],
+        "tags": "Element,Software System"
+      },
+      {
+        "description": "Manages orders and redirects customers to the hosted checkout.",
+        "documentation": {},
+        "id": "4",
+        "name": "Vendor Application",
+        "properties": {
+          "structurizr.dsl.identifier": "app"
+        },
+        "relationships": [
+          {
+            "description": "Creates a payment request and queries its status",
+            "destinationId": "3",
+            "id": "11",
+            "sourceId": "4",
+            "tags": "Relationship"
+          },
+          {
+            "description": "Creates payment requests and checks status",
+            "destinationId": "18",
+            "id": "25",
+            "sourceId": "4",
+            "tags": "Relationship",
+            "technology": "HTTPS/JSON, client certificate"
+          }
+        ],
+        "tags": "Element,Software System,External"
+      },
+      {
+        "description": "Provide blocks and transaction data directly from blockchain networks.",
+        "documentation": {},
+        "id": "5",
+        "name": "Blockchain Nodes",
+        "properties": {
+          "structurizr.dsl.identifier": "nodes"
+        },
+        "tags": "Element,Software System,External"
+      },
+      {
+        "description": "Index transfers by address. Used to detect payments on selected networks.",
+        "documentation": {},
+        "id": "6",
+        "name": "Blockchain Explorers",
+        "properties": {
+          "structurizr.dsl.identifier": "explorers"
+        },
+        "tags": "Element,Software System,External"
+      },
+      {
+        "description": "Provides exchange rates for supported currency pairs.",
+        "documentation": {},
+        "id": "7",
+        "name": "Exchange Rate Supplier",
+        "properties": {
+          "structurizr.dsl.identifier": "rates"
+        },
+        "tags": "Element,Software System,External"
+      }
+    ]
+  },
+  "name": "CryptoPaymentGateway",
+  "properties": {
+    "structurizr.inspection.error": "11",
+    "structurizr.dsl": "d29ya3NwYWNlICJDcnlwdG9QYXltZW50R2F0ZXdheSIgIk5vbi1jdXN0b2RpYWwgY3J5cHRvY3VycmVuY3kgcGF5bWVudHMgZm9yIHZlbmRvciBhcHBsaWNhdGlvbnMuIiB7CiAgICAhaWRlbnRpZmllcnMgaGllcmFyY2hpY2FsCgogICAgLy8gQ29udGV4dCByZWxhdGlvbnNoaXBzIGFyZSBleHBsaWNpdCBzbyBib3RoIHZpZXdzIGNhbiB1c2UgdGhlaXIgb3duIGxhYmVscy4KICAgICFpbXBsaWVkUmVsYXRpb25zaGlwcyBmYWxzZQogICAgbW9kZWwgewogICAgICAgIGN1c3RvbWVyID0gcGVyc29uICJDdXN0b21lciIgIkJ1eXMgZ29vZHMgb3Igc2VydmljZXMgYW5kIHBheXMgZnJvbSBhIGNvbXBhdGlibGUgd2FsbGV0LiIKICAgICAgICB2ZW5kb3IgPSBwZXJzb24gIlZlbmRvciIgIlN1cHBsaWVzIHdhbGxldCB4cHVicyBhbmQgcmV2aWV3cyBwYXltZW50IHN0YXRpc3RpY3MuIgoKICAgICAgICBnYXRld2F5ID0gc29mdHdhcmVTeXN0ZW0gIkNyeXB0b1BheW1lbnRHYXRld2F5IiAiSG9zdHMgY2hlY2tvdXQgZm9yIGVhY2ggb3JkZXIgYW5kIHRyYWNrcyBwYXltZW50cyBzZW50IGRpcmVjdGx5IHRvIHRoZSB2ZW5kb3IuIgoKICAgICAgICBhcHAgPSBzb2Z0d2FyZVN5c3RlbSAiVmVuZG9yIEFwcGxpY2F0aW9uIiAiTWFuYWdlcyBvcmRlcnMgYW5kIHJlZGlyZWN0cyBjdXN0b21lcnMgdG8gdGhlIGhvc3RlZCBjaGVja291dC4iICJFeHRlcm5hbCIKICAgICAgICBub2RlcyA9IHNvZnR3YXJlU3lzdGVtICJCbG9ja2NoYWluIE5vZGVzIiAiUHJvdmlkZSBibG9ja3MgYW5kIHRyYW5zYWN0aW9uIGRhdGEgZGlyZWN0bHkgZnJvbSBibG9ja2NoYWluIG5ldHdvcmtzLiIgIkV4dGVybmFsIgogICAgICAgIGV4cGxvcmVycyA9IHNvZnR3YXJlU3lzdGVtICJCbG9ja2NoYWluIEV4cGxvcmVycyIgIkluZGV4IHRyYW5zZmVycyBieSBhZGRyZXNzLiBVc2VkIHRvIGRldGVjdCBwYXltZW50cyBvbiBzZWxlY3RlZCBuZXR3b3Jrcy4iICJFeHRlcm5hbCIKICAgICAgICByYXRlcyA9IHNvZnR3YXJlU3lzdGVtICJFeGNoYW5nZSBSYXRlIFN1cHBsaWVyIiAiUHJvdmlkZXMgZXhjaGFuZ2UgcmF0ZXMgZm9yIHN1cHBvcnRlZCBjdXJyZW5jeSBwYWlycy4iICJFeHRlcm5hbCIKCiAgICAgICAgY3VzdG9tZXIgLT4gYXBwICJQbGFjZXMgYW4gb3JkZXIgYW5kIHNlbGVjdHMgY3J5cHRvIHBheW1lbnQiCiAgICAgICAgY3VzdG9tZXIgLT4gZ2F0ZXdheSAiVmlld3MgdGhlIGFkZHJlc3MsIG5ldHdvcmssIGFtb3VudCBhbmQgcGF5bWVudCBzdGF0dXMiCiAgICAgICAgdmVuZG9yIC0+IGdhdGV3YXkgIkNvbm5lY3RzIGFwcHMsIHNldHMgbGltaXRzIGFuZCBtb25pdG9ycyBwYXltZW50cyIKICAgICAgICBhcHAgLT4gZ2F0ZXdheSAiQ3JlYXRlcyBhIHBheW1lbnQgcmVxdWVzdCBhbmQgcXVlcmllcyBpdHMgc3RhdHVzIgogICAgICAgIGdhdGV3YXkgLT4gYXBwICJTZW5kcyBwYXltZW50IHN0YXR1cyB1cGRhdGVzIHZpYSB3ZWJob29rIgoKICAgICAgICAvLyBUaGUgbmV0d29yayBkZXRlcm1pbmVzIGhvdyBwYXltZW50cyBhcmUgZGV0ZWN0ZWQ6IHNjYW4gYmxvY2tzIHZpYSBhIG5vZGUKICAgICAgICAvLyBvciBxdWVyeSBhbiBleHBsb3JlciBieSBhZGRyZXNzLiBFeHBsb3JlcnMgYWxzbyBzdXBwb3J0IGFkZGl0aW9uYWwgbG9va3Vwcy4KICAgICAgICAvLyBUaGUgZ2F0ZXdheSBkb2VzIG5vdCBzaWduIG9yIGJyb2FkY2FzdCB0cmFuc2FjdGlvbnMuCiAgICAgICAgZ2F0ZXdheSAtPiBub2RlcyAiRGV0ZWN0cyBpbmNvbWluZyBwYXltZW50cyBpbiBuZXcgYmxvY2tzIgogICAgICAgIGdhdGV3YXkgLT4gZXhwbG9yZXJzICJMb29rcyB1cCB0cmFuc2ZlcnMgYW5kIGRldGVjdHMgcGF5bWVudHMgb24gc2VsZWN0ZWQgbmV0d29ya3MiCiAgICAgICAgZ2F0ZXdheSAtPiByYXRlcyAiUmVxdWVzdHMgcmF0ZXMgdG8gY2FsY3VsYXRlIHRoZSBjcnlwdG8gYW1vdW50IgoKICAgICAgICAhZWxlbWVudCBnYXRld2F5IHsKICAgICAgICAgICAgLy8gQW4gZWRnZSBOR0lOWCByb3V0ZXMgQVBJIGNhbGxzIHRvIGEgc2luZ2xlIFNwcmluZyBCb290IGluc3RhbmNlLgogICAgICAgICAgICAvLyBBIHNlY29uZCBOR0lOWCBzZXJ2ZXMgdHdvIHNlcGFyYXRlIHN0YXRpYyBidW5kbGVzLiBFYWNoIFNQQSBydW5zIGluIHRoZSBicm93c2VyLgogICAgICAgICAgICBwYXltZW50ID0gY29udGFpbmVyICJQYXltZW50IFBhZ2UiICJTaG93cyB0aGUgbmV0d29yaywgYW1vdW50LCBhZGRyZXNzIGFuZCBwYXltZW50IHN0YXR1cyBmb3Igb25lIG9yZGVyLiIgIkFuZ3VsYXIgU1BBIiAiV2ViIgogICAgICAgICAgICBwb3J0YWwgPSBjb250YWluZXIgIlZlbmRvciBQb3J0YWwiICJNYW5hZ2VzIGFwcHMsIHdhbGxldCBzZXR0aW5ncyBhbmQgbGltaXRzLiBTaG93cyBwYXltZW50IHN0YXRpc3RpY3MuIiAiQW5ndWxhciBTUEEiICJXZWIiCiAgICAgICAgICAgIGJhY2tlbmQgPSBjb250YWluZXIgIlBheW1lbnQgQmFja2VuZCIgIkRlcml2ZXMgcGF5bWVudCBhZGRyZXNzZXMsIHRyYWNrcyBjb25maXJtYXRpb25zIGFuZCBzZW5kcyB3ZWJob29rcy4iICJKYXZhLCBTcHJpbmcgQm9vdCwgU3ByaW5nIFNlY3VyaXR5IiAiQmFja2VuZCIKICAgICAgICAgICAgLy8gUG9zdGdyZVNRTCBhbmQgdGhlIGludGVncmF0aW9uIHByb3RvY29scyBhcmUgd29ya2luZyBhc3N1bXB0aW9ucy4KICAgICAgICAgICAgZGIgPSBjb250YWluZXIgIlBheW1lbnQgRGF0YWJhc2UiICJTdG9yZXMgdmVuZG9yIHNldHRpbmdzLCB4cHVicywgb3JkZXJzIGFuZCBwYXltZW50IHJlY29yZHMuIiAiUG9zdGdyZVNRTCIgIlN0b3JlIgogICAgICAgICAgICBjYWNoZSA9IGNvbnRhaW5lciAiQ2FjaGUiICJIb2xkcyB0ZW1wb3JhcnkgY29waWVzIG9mIGRhdGEgdGhhdCB0aGUgYmFja2VuZCBjYW4gcmVidWlsZC4iICJSZWRpcyIgIlN0b3JlIgogICAgICAgIH0KCiAgICAgICAgLy8gT25lIFNwcmluZyBCb290IHJ1bnRpbWUgaGFuZGxlcyB0aGUgQVBJLCBibG9ja2NoYWluIG1vbml0b3JpbmcsIHNjaGVkdWxlZCByYXRlIHVwZGF0ZXMgYW5kIHdlYmhvb2sgZGVsaXZlcnkuCiAgICAgICAgY3VzdG9tZXIgLT4gZ2F0ZXdheS5wYXltZW50ICJWaWV3cyBwYXltZW50IGRldGFpbHMgYW5kIHN0YXR1cyIgIkhUVFBTIgogICAgICAgIHZlbmRvciAtPiBnYXRld2F5LnBvcnRhbCAiQ29uZmlndXJlcyBhcHBzIGFuZCByZXZpZXdzIHBheW1lbnRzIiAiSFRUUFMiCiAgICAgICAgZ2F0ZXdheS5wYXltZW50IC0+IGdhdGV3YXkuYmFja2VuZCAiRmV0Y2hlcyBvcmRlciBkZXRhaWxzIGFuZCBwYXltZW50IHN0YXR1cyIgIkhUVFBTL0pTT04iCiAgICAgICAgZ2F0ZXdheS5wb3J0YWwgLT4gZ2F0ZXdheS5iYWNrZW5kICJVcGRhdGVzIHNldHRpbmdzIGFuZCByZXF1ZXN0cyBzdGF0aXN0aWNzIiAiSFRUUFMvSlNPTiIKICAgICAgICAvLyBDbGllbnQgY2VydGlmaWNhdGUgYXV0aGVudGljYXRpb24gYXBwbGllcyB0byB0aGUgdmVuZG9yIEFQSS4gVGhlIHZlcmlmaWNhdGlvbiBwb2ludCBpcyB1bnNwZWNpZmllZC4KICAgICAgICBhcHAgLT4gZ2F0ZXdheS5iYWNrZW5kICJDcmVhdGVzIHBheW1lbnQgcmVxdWVzdHMgYW5kIGNoZWNrcyBzdGF0dXMiICJIVFRQUy9KU09OLCBjbGllbnQgY2VydGlmaWNhdGUiCiAgICAgICAgZ2F0ZXdheS5iYWNrZW5kIC0+IGFwcCAiU2VuZHMgcGF5bWVudCBzdGF0dXMgd2ViaG9va3MiICJIVFRQUyBQT1NUIgogICAgICAgIGdhdGV3YXkuYmFja2VuZCAtPiBnYXRld2F5LmRiICJSZWFkcyBhbmQgd3JpdGVzIHBlcnNpc3RlbnQgZGF0YSIgIlNRTC9KREJDIgogICAgICAgIGdhdGV3YXkuYmFja2VuZCAtPiBnYXRld2F5LmNhY2hlICJSZWFkcyBhbmQgdXBkYXRlcyBjYWNoZWQgdmFsdWVzIiAiUmVkaXMgcHJvdG9jb2wiCiAgICAgICAgZ2F0ZXdheS5iYWNrZW5kIC0+IG5vZGVzICJTY2FucyBibG9ja3MgZm9yIHBheW1lbnRzIGFuZCB0cmFja3MgY29uZmlybWF0aW9ucyIgIlJQQyIKICAgICAgICBnYXRld2F5LmJhY2tlbmQgLT4gZXhwbG9yZXJzICJDaGVja3MgYWRkcmVzcyBoaXN0b3J5IGFuZCBmZXRjaGVzIHRyYW5zYWN0aW9uIGRldGFpbHMiICJIVFRQUyIKICAgICAgICBnYXRld2F5LmJhY2tlbmQgLT4gcmF0ZXMgIlJlZnJlc2hlcyBleGNoYW5nZSByYXRlcyBvbiBhIHNjaGVkdWxlIiAiSFRUUFMiCiAgICB9CgogICAgdmlld3MgewogICAgICAgIHN5c3RlbUNvbnRleHQgZ2F0ZXdheSAiUGF5bWVudENvbnRleHQiIHsKICAgICAgICAgICAgdGl0bGUgIkNyeXB0b1BheW1lbnRHYXRld2F5IHwgU3lzdGVtIENvbnRleHQiCiAgICAgICAgICAgIGluY2x1ZGUgKgogICAgICAgICAgICBhdXRvTGF5b3V0IGxyIDE5NSAxNDAKICAgICAgICB9CgogICAgICAgIGNvbnRhaW5lciBnYXRld2F5ICJQYXltZW50Q29udGFpbmVycyIgewogICAgICAgICAgICB0aXRsZSAiQ3J5cHRvUGF5bWVudEdhdGV3YXkgfCBDb250YWluZXJzIgogICAgICAgICAgICBkZXNjcmlwdGlvbiAiT25lIFNwcmluZyBCb290IGluc3RhbmNlIHNlcnZlcyBib3RoIEFuZ3VsYXIgYXBwcyBhbmQgdGhlIHZlbmRvciBBUEkuIE9uZSBOR0lOWCByb3V0ZXMgcmVxdWVzdHMgYW5kIGFub3RoZXIgc2VydmVzIHN0YXRpYyBmaWxlcy4iCiAgICAgICAgICAgIGluY2x1ZGUgKgogICAgICAgICAgICBleGNsdWRlICJyZWxhdGlvbnNoaXAuc291cmNlPT1jdXN0b21lciAmJiByZWxhdGlvbnNoaXAuZGVzdGluYXRpb249PWFwcCIKICAgICAgICAgICAgLy8gTWFudWFsIGNvbnRhaW5lciBsYXlvdXQgaXMgc3RvcmVkIGluIHRoZSBjb21wYW5pb24gd29ya3NwYWNlLmpzb24uCiAgICAgICAgfQoKICAgICAgICBzdHlsZXMgewogICAgICAgICAgICBlbGVtZW50ICJXZWIiIHsKICAgICAgICAgICAgICAgIHNoYXBlIFdlYkJyb3dzZXIKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgIzE3NjZhMwogICAgICAgICAgICAgICAgc3Ryb2tlICMxMTQ1ODIKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJCYWNrZW5kIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICMxMjNmN2IKICAgICAgICAgICAgICAgIHN0cm9rZSAjMGEzMTVlCiAgICAgICAgICAgICAgICB3aWR0aCA1NjAKICAgICAgICAgICAgICAgIGhlaWdodCAzMzUKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJTdG9yZSIgewogICAgICAgICAgICAgICAgc2hhcGUgQ3lsaW5kZXIKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgIzI0NjQ4MwogICAgICAgICAgICAgICAgc3Ryb2tlICMxYTUwNmMKICAgICAgICAgICAgICAgIGhlaWdodCAzMTAKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJCb3VuZGFyeSIgewogICAgICAgICAgICAgICAgY29sb3IgIzI1NGQ3NwogICAgICAgICAgICAgICAgc3Ryb2tlICM2Mjg2YWEKICAgICAgICAgICAgICAgIHN0cm9rZVdpZHRoIDQKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJFbGVtZW50IiB7CiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgICAgICBmb250U2l6ZSAyNgogICAgICAgICAgICAgICAgd2lkdGggNDkwCiAgICAgICAgICAgICAgICBoZWlnaHQgMjY1CiAgICAgICAgICAgICAgICBzaGFwZSBSb3VuZGVkQm94CiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiU29mdHdhcmUgU3lzdGVtIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICMxNTU1YTAKICAgICAgICAgICAgICAgIHN0cm9rZSAjMTE0NTgyCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiRXh0ZXJuYWwiIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgIzQ4NWU3MgogICAgICAgICAgICAgICAgc3Ryb2tlICMzNjRiNjAKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJQZXJzb24iIHsKICAgICAgICAgICAgICAgIHNoYXBlIFBlcnNvbgogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjMDk2OTVlCiAgICAgICAgICAgICAgICBzdHJva2UgIzA3NTU0YwogICAgICAgICAgICAgICAgaGVpZ2h0IDM1MAogICAgICAgICAgICB9CiAgICAgICAgICAgIHJlbGF0aW9uc2hpcCAiUmVsYXRpb25zaGlwIiB7CiAgICAgICAgICAgICAgICBjb2xvciAjMzI0YjYyCiAgICAgICAgICAgICAgICBmb250U2l6ZSAyNgogICAgICAgICAgICAgICAgd2lkdGggMzI1CiAgICAgICAgICAgICAgICB0aGlja25lc3MgMwogICAgICAgICAgICAgICAgZGFzaGVkIGZhbHNlCiAgICAgICAgICAgIH0KICAgICAgICB9CiAgICB9Cn0=",
+    "structurizr.inspection.info": "0",
+    "structurizr.inspection.ignore": "0",
+    "structurizr.inspection.warning": "0"
+  },
+  "views": {
+    "configuration": {
+      "styles": {
+        "elements": [
+          {
+            "background": "#123f7b",
+            "height": 335,
+            "stroke": "#0a315e",
+            "tag": "Backend",
+            "width": 560
+          },
+          {
+            "color": "#254d77",
+            "stroke": "#6286aa",
+            "strokeWidth": 4,
+            "tag": "Boundary"
+          },
+          {
+            "color": "#ffffff",
+            "fontSize": 26,
+            "height": 265,
+            "shape": "RoundedBox",
+            "tag": "Element",
+            "width": 490
+          },
+          {
+            "background": "#485e72",
+            "stroke": "#364b60",
+            "tag": "External"
+          },
+          {
+            "background": "#09695e",
+            "height": 350,
+            "shape": "Person",
+            "stroke": "#07554c",
+            "tag": "Person"
+          },
+          {
+            "background": "#1555a0",
+            "stroke": "#114582",
+            "tag": "Software System"
+          },
+          {
+            "background": "#246483",
+            "height": 310,
+            "shape": "Cylinder",
+            "stroke": "#1a506c",
+            "tag": "Store"
+          },
+          {
+            "background": "#1766a3",
+            "shape": "WebBrowser",
+            "stroke": "#114582",
+            "tag": "Web"
+          }
+        ],
+        "relationships": [
+          {
+            "color": "#324b62",
+            "dashed": false,
+            "fontSize": 26,
+            "tag": "Relationship",
+            "thickness": 3,
+            "width": 325
+          }
+        ]
+      },
+      "terminology": {}
+    },
+    "containerViews": [
+      {
+        "description": "One Spring Boot instance serves both Angular apps and the vendor API. One NGINX routes requests and another serves static files.",
+        "elements": [
+          {
+            "id": "1",
+            "x": 105,
+            "y": 665
+          },
+          {
+            "id": "2",
+            "x": 105,
+            "y": 1235
+          },
+          {
+            "id": "4",
+            "x": 2235,
+            "y": 107
+          },
+          {
+            "id": "5",
+            "x": 3585,
+            "y": 657
+          },
+          {
+            "id": "6",
+            "x": 3585,
+            "y": 1062
+          },
+          {
+            "id": "7",
+            "x": 3585,
+            "y": 1517
+          },
+          {
+            "id": "16",
+            "x": 1115,
+            "y": 777
+          },
+          {
+            "id": "17",
+            "x": 1115,
+            "y": 1347
+          },
+          {
+            "id": "18",
+            "x": 2200,
+            "y": 1027
+          },
+          {
+            "id": "19",
+            "x": 1905,
+            "y": 1885
+          },
+          {
+            "id": "20",
+            "x": 2565,
+            "y": 1885
+          }
+        ],
+        "externalSoftwareSystemBoundariesVisible": false,
+        "key": "PaymentContainers",
+        "name": "Container View: CryptoPaymentGateway",
+        "order": 2,
+        "relationships": [
+          {
+            "id": "21",
+            "position": 44
+          },
+          {
+            "id": "22",
+            "position": 44
+          },
+          {
+            "id": "23",
+            "vertices": [
+              {
+                "x": 1990,
+                "y": 910
+              },
+              {
+                "x": 2110,
+                "y": 1100
+              }
+            ],
+            "position": 34
+          },
+          {
+            "id": "24",
+            "vertices": [
+              {
+                "x": 1990,
+                "y": 1480
+              },
+              {
+                "x": 2110,
+                "y": 1290
+              }
+            ],
+            "position": 34
+          },
+          {
+            "id": "25",
+            "vertices": [
+              {
+                "x": 2260,
+                "y": 470
+              },
+              {
+                "x": 2260,
+                "y": 860
+              }
+            ],
+            "position": 30
+          },
+          {
+            "id": "26",
+            "vertices": [
+              {
+                "x": 2700,
+                "y": 860
+              },
+              {
+                "x": 2700,
+                "y": 470
+              }
+            ],
+            "position": 70
+          },
+          {
+            "id": "27",
+            "vertices": [
+              {
+                "x": 2300,
+                "y": 1470
+              },
+              {
+                "x": 2150,
+                "y": 1580
+              }
+            ],
+            "position": 68
+          },
+          {
+            "id": "28",
+            "vertices": [
+              {
+                "x": 2660,
+                "y": 1470
+              },
+              {
+                "x": 2810,
+                "y": 1580
+              }
+            ],
+            "position": 68
+          },
+          {
+            "id": "29",
+            "vertices": [
+              {
+                "x": 2930,
+                "y": 1060
+              },
+              {
+                "x": 3040,
+                "y": 790
+              }
+            ],
+            "position": 76
+          },
+          {
+            "id": "30",
+            "position": 67
+          },
+          {
+            "id": "31",
+            "vertices": [
+              {
+                "x": 2930,
+                "y": 1330
+              },
+              {
+                "x": 3040,
+                "y": 1650
+              }
+            ],
+            "position": 76
+          }
+        ],
+        "softwareSystemId": "3",
+        "title": "CryptoPaymentGateway | Containers",
+        "dimensions": {
+          "width": 4300,
+          "height": 2800
+        }
+      }
+    ],
+    "systemContextViews": [
+      {
+        "automaticLayout": {
+          "edgeSeparation": 50,
+          "nodeSeparation": 140,
+          "rankDirection": "LeftRight",
+          "rankSeparation": 195,
+          "vertices": true
+        },
+        "elements": [
+          {
+            "id": "1",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "2",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "3",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "4",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "5",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "6",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "7",
+            "x": 0,
+            "y": 0
+          }
+        ],
+        "enterpriseBoundaryVisible": true,
+        "key": "PaymentContext",
+        "name": "System Context View: CryptoPaymentGateway",
+        "order": 1,
+        "relationships": [
+          {
+            "id": "10"
+          },
+          {
+            "id": "11"
+          },
+          {
+            "id": "12"
+          },
+          {
+            "id": "13"
+          },
+          {
+            "id": "14"
+          },
+          {
+            "id": "15"
+          },
+          {
+            "id": "8"
+          },
+          {
+            "id": "9"
+          }
+        ],
+        "softwareSystemId": "3",
+        "title": "CryptoPaymentGateway | System Context"
+      }
+    ]
+  }
+}
